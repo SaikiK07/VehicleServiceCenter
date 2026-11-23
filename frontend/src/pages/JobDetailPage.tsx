@@ -49,9 +49,11 @@ export default function JobDetailPage() {
   const [formError, setFormError] = useState<string | null>(null)
   const [confirmDeliver, setConfirmDeliver] = useState(false)
 
+  const mechanicFromJob = job.data?.mechanicId
+
   useEffect(() => {
-    if (job.data) setMechanicId(job.data.mechanicId)
-  }, [job.data?.mechanicId])
+    if (mechanicFromJob !== undefined) setMechanicId(mechanicFromJob)
+  }, [mechanicFromJob])
 
   const data = job.data
 

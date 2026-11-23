@@ -35,8 +35,9 @@ change; it says what already exists, so an agent does not rebuild or overwrite i
 
 Known environment facts on this machine:
 
-- JDK 21 is installed; **Maven is still not on `PATH`** (a portable Maven is used
-  for verification).
+- JDK 21 is installed; **Maven 3.9.9 is installed** at
+  `C:\Users\salma\tools\apache-maven-3.9.9` and its `bin` is on the user `PATH`
+  (open a new terminal to pick it up). `JAVA_HOME` points at the JDK 21 folder.
 - **MySQL 8.4.13 is installed and running** as Windows service `MySQL84`; the
   database `vehicle_service_center` exists with all 10 tables. `mysql.exe` is not
   on `PATH` (`C:\Program Files\MySQL\MySQL Server 8.4\bin`).
@@ -249,9 +250,10 @@ npm run dev              # Vite dev server on :5173, proxies /api to :8080
 npm run build            # production build into frontend/dist
 ```
 
-Current machine note: **Maven is not on `PATH`**, so use the portable Maven or
-your IDE. `mvn exec:java` uses the `exec-maven-plugin` already declared in
-`pom.xml`. `frontend/dist` is git-ignored: run `npm run build` before relying on
+Current machine note: Maven 3.9.9 is installed and on the user `PATH` (restart
+the terminal if `mvn` is not found). `mvn exec:java` uses the
+`exec-maven-plugin` already declared in `pom.xml`; the first run downloads it.
+`frontend/dist` is git-ignored: run `npm run build` before relying on
 the single-port mode.
 
 `mvn test` runs 30 tests. `dao.WorkflowIntegrationTest` needs MySQL;

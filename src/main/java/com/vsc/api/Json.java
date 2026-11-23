@@ -139,21 +139,38 @@ public final class Json {
         return value == null ? null : String.valueOf(value);
     }
 
-    /** Returns null when the field is missing or not a whole number. */
+    /**
+     * Returns null when the field is missing or not a whole number. A decimal
+     * like 1.9 and a value that overflows an {@code int} are rejected instead
+     * of being silently truncated.
+     */
     public static Integer integer(Map<String, Object> body, String key) {
         Object value = body == null ? null : body.get(key);
         if (value == null) {
             return null;
         }
         if (value instanceof BigDecimal decimal) {
-            return decimal.intValue();
+            return exactInt(decimal);
         }
         if (value instanceof Number number) {
-            return number.intValue();
+            long asLong = number.longValue();
+            return asLong == (int) asLong ? (int) asLong : null;
+        }
+        String text = String.valueOf(value).trim();
+        if (text.isEmpty()) {
+            return null;
         }
         try {
-            return Integer.valueOf(String.valueOf(value).trim());
+            return exactInt(new BigDecimal(text));
         } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static Integer exactInt(BigDecimal decimal) {
+        try {
+            return decimal.intValueExact();
+        } catch (ArithmeticException e) {
             return null;
         }
     }

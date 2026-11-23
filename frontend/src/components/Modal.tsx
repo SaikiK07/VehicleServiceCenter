@@ -1,21 +1,74 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from './Icons'
 
+const FOCUSABLE =
+  'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+
+function focusableElements(container: HTMLElement | null): HTMLElement[] {
+  if (!container) return []
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (element) => element.offsetParent !== null,
+  )
+}
+
+/**
+ * Locks the page behind a dialog, keeps Tab inside it, closes on Escape and
+ * returns focus to the control that opened it. `onClose` is read from a ref so
+ * an inline callback does not re-run the effect (and steal focus) on every render.
+ */
 function useDialog(open: boolean, onClose: () => void) {
+  const ref = useRef<HTMLDivElement>(null)
+  const closeRef = useRef(onClose)
+
+  useEffect(() => {
+    closeRef.current = onClose
+  })
+
   useEffect(() => {
     if (!open) return
+    const container = ref.current
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const items = focusableElements(container)
+    const firstField = container?.querySelector<HTMLElement>(
+      'input:not([disabled]), textarea:not([disabled]), select:not([disabled])',
+    )
+    const target = firstField ?? items[0] ?? container
+    target?.focus()
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') {
+        closeRef.current()
+        return
+      }
+      if (event.key !== 'Tab' || !container) return
+      const focusable = focusableElements(container)
+      if (focusable.length === 0) {
+        event.preventDefault()
+        return
+      }
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
+
     document.addEventListener('keydown', onKey)
-    const previous = document.body.style.overflow
+    const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = previous
+      document.body.style.overflow = previousOverflow
+      previous?.focus()
     }
-  }, [open, onClose])
+  }, [open])
+
+  return ref
 }
 
 function CloseButton({ onClose }: { onClose: () => void }) {
@@ -48,7 +101,7 @@ export function Modal({
   footer?: ReactNode
   wide?: boolean
 }) {
-  useDialog(open, onClose)
+  const dialogRef = useDialog(open, onClose)
   if (!open) return null
 
   return createPortal(
@@ -59,10 +112,12 @@ export function Modal({
         aria-hidden="true"
       />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`animate-fade relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-xl sm:rounded-[12px] ${
+        tabIndex={-1}
+        className={`animate-fade relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-xl outline-none sm:rounded-[12px] ${
           wide ? 'sm:max-w-[720px]' : 'sm:max-w-[560px]'
         }`}
       >
@@ -102,7 +157,7 @@ export function Drawer({
   children: ReactNode
   footer?: ReactNode
 }) {
-  useDialog(open, onClose)
+  const dialogRef = useDialog(open, onClose)
   if (!open) return null
 
   return createPortal(
@@ -113,10 +168,12 @@ export function Drawer({
         aria-hidden="true"
       />
       <aside
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="animate-slide absolute inset-y-0 right-0 flex w-full max-w-[520px] flex-col border-l border-line bg-surface shadow-2xl"
+        tabIndex={-1}
+        className="animate-slide absolute inset-y-0 right-0 flex w-full max-w-[520px] flex-col border-l border-line bg-surface shadow-2xl outline-none"
       >
         <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div className="min-w-0">

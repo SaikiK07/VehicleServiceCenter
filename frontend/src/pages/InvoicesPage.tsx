@@ -14,7 +14,7 @@ import {
   tdClass,
   thClass,
 } from '../components/ui'
-import { formatDate, money, statusLabel } from '../format'
+import { formatDate, money, statusLabel, sumMoney } from '../format'
 import { useApi, useDebounced } from '../hooks'
 
 type Tab = 'ALL' | 'UNPAID' | 'PARTIALLY_PAID' | 'PAID'
@@ -54,7 +54,7 @@ export default function InvoicesPage() {
     )
   })
 
-  const outstanding = all.reduce((sum, invoice) => sum + invoice.outstanding, 0)
+  const outstanding = sumMoney(all.map((invoice) => invoice.outstanding))
 
   return (
     <>

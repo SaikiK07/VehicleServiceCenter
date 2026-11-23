@@ -38,6 +38,19 @@ public final class ApiRequest {
         return value == null || value.isBlank() ? null : value.trim();
     }
 
+    /** Numeric query value, or null when absent; a bad value becomes a 400. */
+    public Integer queryInt(String name) throws ApiException {
+        String raw = query(name);
+        if (raw == null) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(raw);
+        } catch (NumberFormatException e) {
+            throw ApiException.badRequest(name, "Expected a numeric id in the query string.");
+        }
+    }
+
     public Map<String, Object> body() {
         return body;
     }

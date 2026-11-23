@@ -20,7 +20,7 @@ import {
   tdClass,
   thClass,
 } from '../components/ui'
-import { formatDate, formatDateTime, money } from '../format'
+import { formatDate, formatDateTime, money, sumMoney } from '../format'
 import { errorMessage, useApi } from '../hooks'
 import type { InvoiceDetail, PaymentMethod } from '../types'
 
@@ -37,11 +37,13 @@ export default function InvoiceDetailPage() {
   const [busy, setBusy] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
+  const outstanding = invoice.data?.outstanding
+
   useEffect(() => {
-    if (invoice.data) {
-      setAmount(invoice.data.outstanding > 0 ? String(invoice.data.outstanding) : '')
+    if (outstanding !== undefined) {
+      setAmount(outstanding > 0 ? String(outstanding) : '')
     }
-  }, [invoice.data?.outstanding])
+  }, [outstanding])
 
   const data = invoice.data
 
@@ -89,7 +91,7 @@ export default function InvoiceDetailPage() {
     )
   }
 
-  const subtotal = data.laborTotal + data.partsTotal
+  const subtotal = sumMoney([data.laborTotal, data.partsTotal])
 
   return (
     <>

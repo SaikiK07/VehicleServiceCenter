@@ -128,6 +128,12 @@ export default function Layout() {
   const { pathname } = useLocation()
   const health = useApi('health', api.health)
 
+  // The status dot should notice a server that starts or stops after page load.
+  useEffect(() => {
+    const timer = window.setInterval(health.reload, 30_000)
+    return () => window.clearInterval(timer)
+  }, [health.reload])
+
   useEffect(() => {
     setNavOpen(false)
   }, [pathname])

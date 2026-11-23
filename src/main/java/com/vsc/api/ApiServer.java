@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
+import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
@@ -33,13 +34,17 @@ public final class ApiServer implements AutoCloseable {
 
     public static final int DEFAULT_PORT = 8080;
 
+    /** Requests larger than this are refused; the app only sends small JSON bodies. */
+    private static final int MAX_BODY_BYTES = 1_048_576;
+
     private final HttpServer server;
     private final ExecutorService workers;
     private final int port;
 
     public ApiServer(int port) throws IOException {
         this.port = port;
-        this.server = HttpServer.create(new InetSocketAddress(port), 0);
+        // Loopback only: the API has no login, so it must not be reachable from the LAN.
+        this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         this.workers = Executors.newFixedThreadPool(8, runnable -> {
             Thread thread = new Thread(runnable, "vsc-api");
             thread.setDaemon(true);
@@ -98,7 +103,7 @@ public final class ApiServer implements AutoCloseable {
         Object payload;
         try {
             String body = readBody(exchange);
-            Map<String, Object> json = body.isBlank() ? new LinkedHashMap<>() : Json.parseObject(body);
+            Map<String, Object> json = parseBody(body);
             Object result = router.dispatch(exchange.getRequestMethod(),
                     exchange.getRequestURI().getPath(), queryOf(exchange), json);
             if (result instanceof ApiResponse response) {
@@ -124,25 +129,70 @@ public final class ApiServer implements AutoCloseable {
                     "current", e.getCurrent(),
                     "requested", e.getRequested());
         } catch (SQLException e) {
+            // The SQL text belongs in the log, not in the browser.
+            logError(exchange, e);
             status = 503;
-            payload = error(e.getMessage(), null);
+            payload = error("The database is unavailable. Check that MySQL is running "
+                    + "and that application.properties is correct.", null);
         } catch (Exception e) {
+            logError(exchange, e);
             status = 500;
-            payload = error("Unexpected server error: " + e.getMessage(), null);
-            e.printStackTrace();
+            payload = error("Unexpected server error. Check the server log for details.", null);
         }
         send(exchange, status, payload);
+    }
+
+    private static Map<String, Object> parseBody(String body) throws ApiException {
+        if (body.isBlank()) {
+            return new LinkedHashMap<>();
+        }
+        try {
+            return Json.parseObject(body);
+        } catch (RuntimeException e) {
+            // Malformed JSON is the caller's mistake, not a server failure.
+            throw ApiException.badRequest(null, "The request body is not valid JSON.");
+        }
+    }
+
+    private static void logError(HttpExchange exchange, Exception e) {
+        System.err.println("API error on " + exchange.getRequestMethod() + " "
+                + exchange.getRequestURI().getPath() + ": " + e);
+        e.printStackTrace();
     }
 
     private static Map<String, Object> error(String message, String field) {
         return Json.obj("error", message == null ? "Request failed." : message, "field", field);
     }
 
+    /**
+     * Only the local dev server and the app's own origin may read responses.
+     * A random website open in the browser must not be able to drive the API.
+     */
     private static void addCors(HttpExchange exchange) {
-        exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
+        String origin = exchange.getRequestHeaders().getFirst("Origin");
+        if (!isLocalOrigin(origin)) {
+            return;
+        }
+        exchange.getResponseHeaders().set("Access-Control-Allow-Origin", origin);
+        exchange.getResponseHeaders().add("Vary", "Origin");
         exchange.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
         exchange.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type");
         exchange.getResponseHeaders().set("Access-Control-Max-Age", "86400");
+    }
+
+    private static boolean isLocalOrigin(String origin) {
+        if (origin == null || origin.isBlank()) {
+            return false;
+        }
+        try {
+            String host = URI.create(origin).getHost();
+            return host != null && ("localhost".equalsIgnoreCase(host)
+                    || "127.0.0.1".equals(host)
+                    || "::1".equals(host)
+                    || "[::1]".equals(host));
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 
     private static void send(HttpExchange exchange, int status, Object payload) throws IOException {
@@ -160,10 +210,15 @@ public final class ApiServer implements AutoCloseable {
         }
     }
 
-    private static String readBody(HttpExchange exchange) throws IOException {
+    private static String readBody(HttpExchange exchange) throws IOException, ApiException {
+        byte[] bytes;
         try (InputStream in = exchange.getRequestBody()) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            bytes = in.readNBytes(MAX_BODY_BYTES + 1);
         }
+        if (bytes.length > MAX_BODY_BYTES) {
+            throw new ApiException(413, null, "The request body is too large.");
+        }
+        return new String(bytes, StandardCharsets.UTF_8);
     }
 
     private static Map<String, String> queryOf(HttpExchange exchange) {

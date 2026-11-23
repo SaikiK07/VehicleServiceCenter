@@ -24,11 +24,12 @@ final class InventoryApi {
         });
 
         router.post("/api/parts", request ->
-                ApiResponse.created(ApiMapping.part(ctx.inventory.addPart(readPart(request, 0)))));
+                ApiResponse.created(ApiMapping.part(ctx.inventory.addPart(readPart(request, null)))));
 
         router.put("/api/parts/{id}", request -> {
             int id = request.pathInt("id");
-            ctx.inventory.updatePart(readPart(request, id));
+            SparePart existing = findPart(ctx, id);
+            ctx.inventory.updatePart(readPart(request, existing));
             return ApiMapping.part(findPart(ctx, id));
         });
 
@@ -48,11 +49,29 @@ final class InventoryApi {
         throw ApiException.notFound("Spare part not found.");
     }
 
-    private static SparePart readPart(ApiRequest request, int id) {
+    /**
+     * Builds a part from the request. On update, fields the caller left out keep
+     * their current value instead of being reset to zero.
+     */
+    private static SparePart readPart(ApiRequest request, SparePart existing) {
+        int id = existing == null ? 0 : existing.getId();
+        String partNumber = request.text("partNumber");
+        String name = request.text("name");
         BigDecimal price = request.decimal("unitPrice");
-        int stock = request.integer("stockQty") == null ? 0 : request.integer("stockQty");
-        int reorder = request.integer("reorderLevel") == null ? 0 : request.integer("reorderLevel");
-        return new SparePart(id, request.text("partNumber"), request.text("name"),
-                price == null ? BigDecimal.ZERO : price, stock, reorder);
+        Integer stock = request.integer("stockQty");
+        Integer reorder = request.integer("reorderLevel");
+
+        String currentNumber = existing == null ? null : existing.getPartNumber();
+        String currentName = existing == null ? null : existing.getName();
+        BigDecimal currentPrice = existing == null ? BigDecimal.ZERO : existing.getUnitPrice();
+        int currentStock = existing == null ? 0 : existing.getStockQty();
+        int currentReorder = existing == null ? 0 : existing.getReorderLevel();
+
+        return new SparePart(id,
+                partNumber != null ? partNumber : currentNumber,
+                name != null ? name : currentName,
+                price != null ? price : currentPrice,
+                stock != null ? stock : currentStock,
+                reorder != null ? reorder : currentReorder);
     }
 }

@@ -21,10 +21,10 @@ final class VehicleApi {
     static void register(Router router, ApiContext ctx) {
         router.get("/api/vehicles", request -> {
             String keyword = request.query("q");
-            String customerId = request.query("customerId");
+            Integer customerId = request.queryInt("customerId");
             List<Vehicle> vehicles = customerId == null
                     ? ctx.vehicles.listAll()
-                    : ctx.vehicles.listByCustomer(Integer.parseInt(customerId));
+                    : ctx.vehicles.listByCustomer(customerId);
 
             Map<Integer, Customer> customers = ApiMapping.indexCustomers(ctx);
             List<Object> rows = new ArrayList<>();

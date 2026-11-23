@@ -24,22 +24,28 @@ final class MechanicApi {
         });
 
         router.post("/api/mechanics", request -> {
-            Mechanic saved = ctx.mechanics.add(readMechanic(request, 0));
+            Mechanic saved = ctx.mechanics.add(readMechanic(request, 0, true));
             return ApiResponse.created(ApiMapping.mechanic(saved));
         });
 
         router.put("/api/mechanics/{id}", request -> {
             int id = request.pathInt("id");
-            if (ctx.mechanics.findById(id) == null) {
+            Mechanic existing = ctx.mechanics.findById(id);
+            if (existing == null) {
                 throw ApiException.notFound("Mechanic not found.");
             }
-            ctx.mechanics.update(readMechanic(request, id));
+            ctx.mechanics.update(readMechanic(request, id, existing.isActive()));
             return ApiMapping.mechanic(ctx.mechanics.findById(id));
         });
     }
 
-    private static Mechanic readMechanic(ApiRequest request, int id) {
-        boolean active = !"false".equalsIgnoreCase(String.valueOf(request.body().get("active")));
+    /**
+     * Builds a mechanic from the request. When {@code active} is omitted the
+     * caller's intent is unchanged, so an update keeps the current flag.
+     */
+    private static Mechanic readMechanic(ApiRequest request, int id, boolean currentActive) {
+        Object raw = request.body().get("active");
+        boolean active = raw == null ? currentActive : !"false".equalsIgnoreCase(String.valueOf(raw));
         return new Mechanic(id, request.text("name"), request.text("phone"),
                 request.text("specialization"), active);
     }

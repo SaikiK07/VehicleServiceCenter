@@ -23,6 +23,18 @@ export function moneyShort(value: number | string | null | undefined): string {
   return inrCompact.format(Number.isFinite(amount) ? amount : 0)
 }
 
+/**
+ * Adds money values in whole paise, not binary floating point, so a column total
+ * never drifts by a decimal place. The result is a plain amount for `money()`.
+ */
+export function sumMoney(values: Array<number | string | null | undefined>): number {
+  const paise = values.reduce<number>((total, value) => {
+    const amount = Number(value ?? 0)
+    return total + (Number.isFinite(amount) ? Math.round(amount * 100) : 0)
+  }, 0)
+  return paise / 100
+}
+
 function parseDate(value: string | null | undefined): Date | null {
   if (!value) return null
   const date = new Date(value)
