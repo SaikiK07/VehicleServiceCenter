@@ -35,7 +35,3 @@ Thumbs.db
 
 # local file (salman)
 proposal/
-
-# Frontend dependencies and build output
-frontend/node_modules/
-frontend/dist/
