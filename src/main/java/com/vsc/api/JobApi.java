@@ -3,7 +3,6 @@ package com.vsc.api;
 import com.vsc.model.JobCard;
 import com.vsc.model.JobStatus;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
