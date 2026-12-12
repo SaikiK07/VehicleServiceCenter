@@ -235,7 +235,7 @@ export default function VehiclesPage() {
                     <li key={job.id}>
                       <Link
                         to={`/jobs/${job.id}`}
-                        className="flex items-start justify-between gap-3 rounded-lg border border-line px-3.5 py-3 transition-colors hover:border-brand/35 hover:bg-brand-soft/35"
+                        className="flex items-start justify-between gap-3 rounded-[2px] border border-line px-3.5 py-3 transition-[transform,background-color,border-color] hover:-translate-y-0.5 hover:border-brand/35 hover:bg-brand-soft/35"
                       >
                         <div className="min-w-0">
                           <p className="font-mono text-[12px] font-semibold text-ink">

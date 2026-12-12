@@ -46,7 +46,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((item) => (
           <div
             key={item.id}
-            className={`animate-slide pointer-events-auto flex max-w-sm items-start gap-2.5 rounded-lg border px-4 py-3 text-[13px] leading-snug shadow-sm ${toneClasses[item.tone]}`}
+            className={`animate-slide pointer-events-auto flex max-w-sm items-start gap-2.5 rounded-[2px] border border-l-2 px-3.5 py-2.5 text-[12.5px] leading-snug shadow-sm ${toneClasses[item.tone]}`}
           >
             <Icon
               name={toneIcons[item.tone]}

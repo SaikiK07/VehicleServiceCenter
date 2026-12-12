@@ -205,8 +205,8 @@ export default function JobDetailPage() {
 
       {formError && <FormError message={formError} />}
 
-      <div className={`grid gap-4 xl:grid-cols-[1.7fr_1fr] ${formError ? 'mt-4' : ''}`}>
-        <div className="space-y-4">
+      <div className={`grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] ${formError ? 'mt-4' : ''}`}>
+        <div className="min-w-0 space-y-4">
           <Card>
             <CardHeader title="Complaint" description="Recorded when the vehicle arrived." />
             <p className="whitespace-pre-line px-5 py-4 text-[13.5px] leading-relaxed text-ink">
@@ -387,7 +387,7 @@ export default function JobDetailPage() {
           </Card>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Card>
             <CardHeader title="Workshop stage" />
             <ol className="space-y-3 px-5 py-4">
@@ -397,7 +397,7 @@ export default function JobDetailPage() {
                 return (
                   <li key={step} className="flex items-start gap-3">
                     <span
-                      className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border text-[10px] font-semibold ${
+                      className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-[1px] border font-mono text-[10px] font-medium ${
                         done
                           ? 'border-brand bg-brand text-white'
                           : current

@@ -11,8 +11,8 @@ package com.vsc.util;
 public final class AppInfo {
 
     public static final String NAME = "Vehicle Service Center";
-    public static final String VERSION = "1.0.0";
-    public static final String BUILD_STAGE = "Complete - React frontend, Java HTTP API, MySQL storage";
+    public static final String VERSION = "1.1.0";
+    public static final String BUILD_STAGE = "Complete - redesigned UI, React frontend, Java HTTP API, MySQL storage";
 
     private AppInfo() {
         // utility class, no instances

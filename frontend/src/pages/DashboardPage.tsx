@@ -55,12 +55,13 @@ export default function DashboardPage() {
 
       {data && (
         <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Card className="grid divide-y divide-line sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4">
             <Stat
               label="Open jobs"
               value={data.counts.openJobs}
               hint={`${data.counts.jobs} job cards in total`}
               icon="clipboard"
+              emphasis
             />
             <Stat
               label="Vehicles on file"
@@ -80,10 +81,10 @@ export default function DashboardPage() {
               hint="At or below the reorder level"
               icon="box"
             />
-          </div>
+          </Card>
 
-          <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
-            <div className="space-y-4">
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+            <div className="min-w-0 space-y-4">
               <Card>
                 <CardHeader
                   title="Job pipeline"
@@ -91,28 +92,30 @@ export default function DashboardPage() {
                   action={
                     <Link
                       to="/jobs"
-                      className="text-[12px] font-semibold text-brand hover:text-brand-dark"
+                      className="text-[12px] font-medium text-brand hover:underline"
                     >
                       All job cards
                     </Link>
                   }
                 />
-                <div className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-4">
-                  {data.jobsByStatus.map((row) => (
+                <div className="grid grid-cols-2 sm:grid-cols-4">
+                  {data.jobsByStatus.map((row, index) => (
                     <Link
                       key={row.status}
                       to={`/jobs?status=${row.status}`}
-                      className="rounded-lg border border-line px-3 py-3 transition-colors hover:border-brand/35 hover:bg-brand-soft/40"
+                      className={`group relative border-line px-4 py-3.5 transition-colors hover:bg-muted/45 ${
+                        index > 0 ? 'border-t sm:border-t-0 sm:border-l' : ''
+                      }`}
                     >
-                      <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-ink-soft">
+                      <p className="font-mono text-[10px] tracking-[0.1em] text-ink-soft uppercase">
                         {statusLabel(row.status)}
                       </p>
-                      <p className="tnum mt-1 font-mono text-[23px] leading-none text-ink">
+                      <p className="tnum mt-1.5 font-mono text-[24px] leading-none text-ink">
                         {row.count}
                       </p>
-                      <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-muted">
+                      <div className="mt-3 h-[3px] w-full bg-muted">
                         <div
-                          className="h-full rounded-full bg-brand/70"
+                          className="h-full bg-brand transition-[width] duration-500 group-hover:bg-brand-dark"
                           style={{
                             width: `${data.counts.jobs ? (row.count / data.counts.jobs) * 100 : 0}%`,
                           }}
@@ -130,7 +133,7 @@ export default function DashboardPage() {
                   action={
                     <Link
                       to="/jobs"
-                      className="text-[12px] font-semibold text-brand hover:text-brand-dark"
+                      className="text-[12px] font-medium text-brand hover:underline"
                     >
                       Open list
                     </Link>
@@ -166,14 +169,14 @@ export default function DashboardPage() {
                             className={`${rowClass} cursor-pointer`}
                             onClick={() => navigate(`/jobs/${job.id}`)}
                           >
-                            <td className={`${tdClass} font-mono text-[12.5px] text-ink-soft`}>
+                            <td className={`${tdClass} font-mono text-[11.5px] text-ink-soft`}>
                               #{job.id}
                             </td>
                             <td className={tdClass}>
-                              <span className="font-mono text-[12.5px] font-semibold">
+                              <span className="font-mono text-[12px] font-medium">
                                 {job.registrationNo ?? '—'}
                               </span>
-                              <span className="block text-[11.5px] text-ink-soft">
+                              <span className="block text-[11px] text-ink-soft">
                                 {job.vehicleLabel}
                               </span>
                             </td>
@@ -193,28 +196,26 @@ export default function DashboardPage() {
               </Card>
             </div>
 
-            <div className="space-y-4">
-              <Card className="p-5">
-                <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
-                  Collected
-                </p>
-                <p className="tnum mt-2 font-mono text-[30px] leading-none text-ink">
-                  {money(data.money.collected)}
-                </p>
-                <p className="mt-1.5 text-[12px] text-ink-soft">
-                  of {money(data.money.invoiced)} invoiced
-                </p>
-                <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-brand transition-[width] duration-500"
-                    style={{ width: `${collectionRate}%` }}
-                  />
-                </div>
-                <div className="mt-2 flex items-center justify-between text-[11.5px]">
-                  <span className="text-ink-soft">{collectionRate}% collected</span>
-                  <span className="tnum font-mono text-amber">
-                    {money(data.money.outstanding)} open
-                  </span>
+            <div className="min-w-0 space-y-4">
+              <Card>
+                <CardHeader title="Collection" description={`${money(data.money.invoiced)} invoiced to date.`} />
+                <div className="px-4 py-4">
+                  <p className="tnum font-mono text-[30px] leading-none tracking-[-0.03em] text-ink">
+                    {money(data.money.collected)}
+                  </p>
+                  <p className="mt-1.5 text-[11.5px] text-ink-soft">collected</p>
+                  <div className="mt-3.5 h-[6px] w-full bg-muted">
+                    <div
+                      className="h-full bg-brand transition-[width] duration-500"
+                      style={{ width: `${collectionRate}%` }}
+                    />
+                  </div>
+                  <div className="mt-2 flex items-center justify-between text-[11.5px]">
+                    <span className="font-mono text-ink-soft">{collectionRate}%</span>
+                    <span className="tnum font-mono text-amber">
+                      {money(data.money.outstanding)} open
+                    </span>
+                  </div>
                 </div>
               </Card>
 
@@ -222,7 +223,7 @@ export default function DashboardPage() {
                 <CardHeader title="Needs attention" description="Low stock and unpaid bills." />
                 <div className="divide-y divide-line/70">
                   {data.lowStock.length === 0 && data.outstandingInvoices.length === 0 && (
-                    <div className="px-5 py-6 text-[12.5px] text-ink-soft">
+                    <div className="px-4 py-5 text-[12px] text-ink-soft">
                       Nothing urgent. Stock and payments are up to date.
                     </div>
                   )}
@@ -231,13 +232,13 @@ export default function DashboardPage() {
                     <Link
                       key={`part-${part.id}`}
                       to="/inventory"
-                      className="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-muted/45"
+                      className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-muted/45"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-[12.5px] font-medium text-ink">{part.name}</p>
-                        <p className="font-mono text-[11px] text-ink-soft">{part.partNumber}</p>
+                        <p className="truncate text-[12px] font-medium text-ink">{part.name}</p>
+                        <p className="font-mono text-[10.5px] text-ink-soft">{part.partNumber}</p>
                       </div>
-                      <span className="shrink-0 rounded-full bg-amber-soft px-2 py-0.5 font-mono text-[10.5px] text-amber">
+                      <span className="shrink-0 border border-amber/30 bg-amber-soft/70 px-1.5 py-0.5 font-mono text-[10px] text-amber">
                         {part.stockQty} / {part.reorderLevel}
                       </span>
                     </Link>
@@ -247,17 +248,17 @@ export default function DashboardPage() {
                     <Link
                       key={`invoice-${invoice.id}`}
                       to={`/invoices/${invoice.id}`}
-                      className="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-muted/45"
+                      className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-muted/45"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-[12.5px] font-medium text-ink">
+                        <p className="truncate text-[12px] font-medium text-ink">
                           Invoice #{invoice.id} · {invoice.customerName ?? 'Customer'}
                         </p>
-                        <p className="font-mono text-[11px] text-ink-soft">
+                        <p className="font-mono text-[10.5px] text-ink-soft">
                           {invoice.registrationNo ?? '—'}
                         </p>
                       </div>
-                      <span className="tnum shrink-0 font-mono text-[11.5px] text-amber">
+                      <span className="tnum shrink-0 font-mono text-[11px] text-amber">
                         {money(invoice.outstanding)}
                       </span>
                     </Link>

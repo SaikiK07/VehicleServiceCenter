@@ -29,6 +29,11 @@ frontend/dist/
 # Local AI tooling (Impeccable skill install, caches)
 .opencode/
 
+# Local design-skill scratch (screenshots, headless Chrome profile, gate state)
+taste-skill/
+.taste-skill/
+frontend/.taste-skill/
+
 # OS noise
 .DS_Store
 Thumbs.db
