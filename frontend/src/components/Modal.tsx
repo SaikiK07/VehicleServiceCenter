@@ -77,7 +77,7 @@ function CloseButton({ onClose }: { onClose: () => void }) {
       type="button"
       onClick={onClose}
       aria-label="Close"
-      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-ink-soft transition-colors hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
+      className="grid h-7 w-7 shrink-0 place-items-center rounded-[2px] text-ink-soft transition-colors hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
     >
       <Icon name="close" className="h-4 w-4" />
     </button>
@@ -117,7 +117,7 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`animate-fade relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-xl outline-none sm:rounded-[12px] ${
+        className={`animate-fade relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[4px] border border-line bg-surface shadow-2xl outline-none sm:rounded-[4px] ${
           wide ? 'sm:max-w-[720px]' : 'sm:max-w-[560px]'
         }`}
       >

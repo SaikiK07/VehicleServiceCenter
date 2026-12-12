@@ -39,14 +39,19 @@ function sectionFor(pathname: string): string {
 
 function Brand({ onClick }: { onClick?: () => void }) {
   return (
-    <Link to="/" onClick={onClick} className="flex items-center gap-3 px-5 pb-5 pt-6">
-      <span className="block h-10 w-[3px] rounded-full bg-brand" aria-hidden="true" />
-      <span>
-        <span className="block font-serif text-[16px] leading-tight tracking-[-0.01em] text-ink">
-          Vehicle Service
+    <Link to="/" onClick={onClick} className="flex items-center gap-2.5 px-4 py-5">
+      <span
+        className="grid h-9 w-9 shrink-0 place-items-center border border-rail-soft/45 font-mono text-[12px] leading-none font-medium tracking-[0.02em] text-rail-ink"
+        aria-hidden="true"
+      >
+        VSC
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-[13px] leading-tight font-medium text-rail-ink">
+          Vehicle Service Center
         </span>
-        <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-soft">
-          Center
+        <span className="mt-0.5 block font-mono text-[9.5px] tracking-[0.18em] text-rail-soft/80 uppercase">
+          Workshop ledger
         </span>
       </span>
     </Link>
@@ -65,55 +70,65 @@ function Sidebar({
 
   return (
     <>
-      <Brand onClick={onNavigate} />
-      <nav className="flex-1 overflow-y-auto px-3 pb-4">
-        <p className="px-3 pb-2 pt-2 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-ink-soft/65">
+      <div className="border-b border-rail-line">
+        <Brand onClick={onNavigate} />
+      </div>
+      <nav className="flex-1 overflow-y-auto py-3">
+        <p className="px-4 pb-2 font-mono text-[9.5px] tracking-[0.2em] text-rail-soft/60 uppercase">
           Workshop
         </p>
-        <div className="space-y-0.5">
-          {navItems.map((item) => (
+        <div>
+          {navItems.map((item, index) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
               onClick={onNavigate}
               className={({ isActive }) =>
-                `group flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
+                `group relative flex items-center gap-2.5 border-l-2 py-2 pr-3 pl-3.5 text-[12.5px] transition-colors ${
                   isActive
-                    ? 'bg-brand-soft text-brand-dark'
-                    : 'text-ink-soft hover:bg-muted hover:text-ink'
+                    ? 'border-brand bg-white/[0.06] font-medium text-rail-ink'
+                    : 'border-transparent text-rail-soft hover:bg-white/[0.035] hover:text-rail-ink'
                 }`
               }
             >
               {({ isActive }) => (
                 <>
+                  <span
+                    className={`w-4 shrink-0 font-mono text-[10px] tabular-nums ${
+                      isActive ? 'text-brand-soft' : 'text-rail-soft/45'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
                   <Icon
                     name={item.icon}
-                    className={`h-[17px] w-[17px] ${
-                      isActive ? 'text-brand' : 'text-ink-soft/65 group-hover:text-ink'
+                    className={`h-[15px] w-[15px] shrink-0 ${
+                      isActive ? 'text-brand-soft' : 'text-rail-soft/70 group-hover:text-rail-ink'
                     }`}
                   />
-                  <span>{item.label}</span>
+                  <span className="truncate">{item.label}</span>
                 </>
               )}
             </NavLink>
           ))}
         </div>
       </nav>
-      <div className="border-t border-line px-5 py-4">
+      <div className="border-t border-rail-line px-4 py-3.5">
         <div className="flex items-center gap-2">
           <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              online ? 'bg-brand' : offline ? 'bg-danger' : 'bg-ink-soft/40'
+            className={`h-[6px] w-[6px] ${
+              online ? 'bg-brand-soft' : offline ? 'bg-danger' : 'bg-rail-soft/40'
             }`}
             aria-hidden="true"
           />
-          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
+          <span className="font-mono text-[9.5px] tracking-[0.14em] text-rail-soft uppercase">
             {online ? 'API online' : offline ? 'API offline' : 'Checking'}
           </span>
         </div>
         <p
-          className="mt-1.5 truncate font-mono text-[10.5px] text-ink-soft/70"
+          className="mt-1.5 truncate font-mono text-[10px] text-rail-soft/70"
           title={health.data ? `${health.data.app} — ${health.data.stage}` : undefined}
         >
           {health.data ? `v${health.data.version} · ${health.data.database}` : 'no server'}
@@ -138,47 +153,57 @@ export default function Layout() {
     setNavOpen(false)
   }, [pathname])
 
+  const section = sectionFor(pathname)
+
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[236px_1fr]">
-      <aside className="sticky top-0 hidden h-screen flex-col border-r border-line bg-surface lg:flex">
+    <div className="min-h-screen lg:grid lg:grid-cols-[224px_1fr]">
+      <aside className="bp-grid sticky top-0 hidden h-screen flex-col bg-rail lg:flex">
         <Sidebar health={health} />
       </aside>
 
       {navOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="animate-fade absolute inset-0 bg-ink/35"
+            className="animate-fade absolute inset-0 bg-ink/45"
             onClick={() => setNavOpen(false)}
             aria-hidden="true"
           />
-          <aside className="animate-fade absolute inset-y-0 left-0 flex w-[264px] flex-col border-r border-line bg-surface">
+          <aside className="bp-grid animate-fade absolute inset-y-0 left-0 flex w-[252px] flex-col bg-rail">
             <Sidebar health={health} onNavigate={() => setNavOpen(false)} />
           </aside>
         </div>
       )}
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-paper/85 px-4 backdrop-blur-md lg:px-10">
+        <header className="sticky top-0 z-30 flex h-[52px] items-center justify-between gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur-sm lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setNavOpen(true)}
               aria-label="Open navigation"
-              className="grid h-8 w-8 place-items-center rounded-lg border border-line bg-surface text-ink-soft transition-colors hover:text-ink lg:hidden"
+              className="grid h-8 w-8 place-items-center rounded-[2px] border border-line bg-surface text-ink-soft transition-colors hover:text-ink lg:hidden"
             >
               <Icon name="menu" className="h-4 w-4" />
             </button>
-            <p className="truncate text-[10.5px] font-semibold uppercase tracking-[0.18em] text-ink-soft">
-              {sectionFor(pathname)}
+            <p className="flex items-center gap-2 truncate font-mono text-[10.5px] tracking-[0.14em] text-ink-soft uppercase">
+              <span className="hidden text-ink-soft/50 sm:inline">Workshop</span>
+              <span className="hidden text-ink-soft/40 sm:inline">/</span>
+              <span
+                className={
+                  pathname === '/' ? 'text-ink' : 'text-ink-soft'
+                }
+              >
+                {section}
+              </span>
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden font-mono text-[11.5px] text-ink-soft sm:block">
+            <span className="hidden font-mono text-[11px] text-ink-soft sm:block">
               {formatToday()}
             </span>
             <Link
               to="/jobs?new=1"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand px-3 text-[12.5px] font-semibold text-white transition-colors hover:bg-brand-dark"
+              className="inline-flex h-[30px] items-center gap-1.5 rounded-[3px] border border-brand bg-brand px-2.5 text-[12px] font-medium text-white transition-colors hover:border-brand-dark hover:bg-brand-dark"
             >
               <Icon name="plus" className="h-3.5 w-3.5" />
               New job
@@ -186,8 +211,8 @@ export default function Layout() {
           </div>
         </header>
 
-        <main className="flex-1 px-4 pb-16 pt-6 lg:px-10 lg:pt-8">
-          <div className="mx-auto w-full max-w-[1400px]">
+        <main className="flex-1 px-4 pt-6 pb-16 lg:px-8 lg:pt-7">
+          <div className="mx-auto w-full max-w-[1360px]">
             <Outlet />
           </div>
         </main>

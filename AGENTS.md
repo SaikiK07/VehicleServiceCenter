@@ -13,8 +13,9 @@ This is an MCA Java / OOP project. Code must stay readable and explainable, beca
 
 ## 1.1 Current state of the project (last updated: 2026-11-22)
 
-Version **1.0.0** — *Complete application*. Read this table before planning any
-change; it says what already exists, so an agent does not rebuild or overwrite it.
+Version **1.1.0** — *Complete application with the redesigned interface*. Read
+this table before planning any change; it says what already exists, so an agent
+does not rebuild or overwrite it.
 
 | Area | State | Where |
 | ---- | ----- | ----- |
@@ -22,7 +23,7 @@ change; it says what already exists, so an agent does not rebuild or overwrite i
 | HTTP API | done | `com.vsc.api`: `ApiServer`, `Router`, `ApiRequest`/`ApiResponse`, `Json`, `StaticFiles`, one handler per resource (`CustomerApi`, `VehicleApi`, `MechanicApi`, `CatalogApi`, `InventoryApi`, `JobApi`, `InvoiceApi`, `DashboardApi`) |
 | Frontend | done | `frontend/` — React 19, TypeScript, Vite, Tailwind 4, `react-router-dom` |
 | Screens | done | `frontend/src/pages/`: `DashboardPage`, `CustomersPage`, `VehiclesPage`, `JobsPage`, `JobDetailPage`, `InvoicesPage`, `InvoiceDetailPage`, `InventoryPage`, `MechanicsPage` |
-| Design system | done | `frontend/src/index.css` tokens, `components/ui.tsx`, `components/Icons.tsx`; context in `PRODUCT.md` and `DESIGN.md` |
+| Design system | done | `frontend/src/index.css` tokens ("stone + blueprint": stone paper, one blueprint blue, near-square corners, Host Grotesk + JetBrains Mono self-hosted in `frontend/public/fonts`), `components/ui.tsx`, `components/Icons.tsx`; context in `PRODUCT.md` and `DESIGN.md` |
 | API client | done | `frontend/src/api.ts`, types in `src/types.ts`, `useApi` in `src/hooks.ts` |
 | Model | done | `Customer`, `Vehicle` (abstract) + `Car`/`Motorcycle`, `Mechanic`, `ServiceItem`, `SparePart`, `JobCard`, `Invoice`, `Payment`, `JobServiceLine`, `JobPartLine`, `Billable`, enums `JobStatus` (has `next()`/`canMoveTo()`), `PaymentMethod`, `PaymentStatus` |
 | Shared helpers | done | `InputValidator`, `Money` (`BigDecimal`), `AppInfo`, `DBConnection` |

@@ -115,8 +115,8 @@ export default function InvoiceDetailPage() {
         actions={<StatusBadge status={data.paymentStatus} />}
       />
 
-      <div className="grid gap-4 xl:grid-cols-[1.7fr_1fr]">
-        <div className="space-y-4">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
           <Card>
             <CardHeader title="Bill" description="Prices saved with the job, not today's catalogue." />
             <div className="overflow-x-auto">
@@ -133,7 +133,7 @@ export default function InvoiceDetailPage() {
                     <tr key={`service-${line.id}`} className="border-t border-line/80">
                       <td className={tdClass}>
                         {line.serviceName}
-                        <span className="ml-2 text-[11px] uppercase tracking-wide text-ink-soft">
+                        <span className="ml-2 font-mono text-[10px] tracking-[0.08em] text-ink-soft uppercase">
                           Labour
                         </span>
                       </td>
@@ -270,7 +270,7 @@ export default function InvoiceDetailPage() {
           </Card>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Card>
             <CardHeader title="Bill to" />
             <div className="px-5 py-2">
@@ -343,7 +343,7 @@ export default function InvoiceDetailPage() {
               </form>
             ) : (
               <div className="px-5 py-5">
-                <div className="flex items-center gap-2 rounded-lg bg-brand-soft px-3.5 py-3 text-[12.5px] font-medium text-brand-dark">
+                <div className="flex items-center gap-2 rounded-[2px] border border-brand/25 bg-brand-soft px-3.5 py-3 text-[12.5px] font-medium text-brand-dark">
                   <Icon name="check" className="h-4 w-4" />
                   Paid in full. Nothing left to collect.
                 </div>

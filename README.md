@@ -17,13 +17,13 @@ member can explain it.
 
 ## Current status
 
-**Version 1.0.0 — complete application.** React UI, Java HTTP API, MySQL
-storage, 30 passing tests.
+**Version 1.1.0 — complete application, new interface.** React UI, Java HTTP
+API, MySQL storage, 30 passing tests.
 
 | Area | State |
 | --- | --- |
 | React UI | **Done** — 9 screens: overview, customers, vehicles, job cards + detail, invoices + detail, inventory, mechanics |
-| Design system | **Done** — `frontend/src/index.css` tokens, shared primitives in `components/ui.tsx`; context in `PRODUCT.md` and `DESIGN.md` |
+| Design system | **Done** — "stone + blueprint" tokens in `frontend/src/index.css` (stone paper, one blueprint blue, near-square corners, Host Grotesk + JetBrains Mono), shared primitives in `components/ui.tsx`, dark workshop rail. Fonts are self-hosted in `frontend/public/fonts` so the app works offline |
 | HTTP API | **Done** — 30 endpoints in `com.vsc.api`, CORS, JSON errors, static hosting of `frontend/dist` |
 | Model classes | **Done** — 12 entity classes + 3 enums |
 | Shared helpers | **Done** — `InputValidator`, `Money`, `AppInfo`, `DBConnection` |

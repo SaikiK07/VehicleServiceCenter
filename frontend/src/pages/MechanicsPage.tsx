@@ -126,7 +126,7 @@ function MechanicFormModal({
             type="checkbox"
             checked={active}
             onChange={(event) => setActive(event.target.checked)}
-            className="h-4 w-4 rounded border-line accent-brand"
+            className="h-4 w-4 rounded-[1px] border-line accent-brand"
           />
           Available for new jobs
         </label>

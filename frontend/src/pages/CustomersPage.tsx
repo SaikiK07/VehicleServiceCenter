@@ -324,7 +324,7 @@ export default function CustomersPage() {
               </div>
 
               {detail.data.vehicles.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-line px-4 py-5 text-center text-[12.5px] text-ink-soft">
+                <div className="rounded-[2px] border border-dashed border-line px-4 py-5 text-center text-[12.5px] text-ink-soft">
                   Add the vehicle so a job card can be opened for it.
                 </div>
               ) : (
@@ -332,7 +332,7 @@ export default function CustomersPage() {
                   {detail.data.vehicles.map((vehicle) => (
                     <li
                       key={vehicle.id}
-                      className="rounded-lg border border-line px-3.5 py-3"
+                      className="rounded-[2px] border border-line px-3.5 py-3"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">

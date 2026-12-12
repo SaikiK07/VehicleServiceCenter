@@ -1,25 +1,87 @@
 @import 'tailwindcss';
 
-@theme {
-  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+/* Self-hosted so the app still looks right on a workshop PC with no internet. */
+@font-face {
+  font-family: 'Host Grotesk';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/host-grotesk-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
 
-  --color-paper: #f7f5ef;
-  --color-surface: #ffffff;
-  --color-muted: #f1eee5;
-  --color-ink: #1c211d;
-  --color-ink-soft: #5a625b;
-  --color-line: #e2ded2;
-  --color-brand: #1f5138;
-  --color-brand-dark: #163d2a;
-  --color-brand-soft: #e7f0e9;
-  --color-amber: #b45309;
-  --color-amber-soft: #fbf1e2;
-  --color-danger: #a63a2b;
-  --color-danger-soft: #fbeeeb;
-  --color-slate: #475569;
-  --color-slate-soft: #eef1f5;
+@font-face {
+  font-family: 'Host Grotesk';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/host-grotesk-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/*
+  Stone + blueprint: warm stone paper for the room, one ink, one blueprint blue
+  for anything the receptionist can act on. Corners stay near-square, rules are
+  hairlines, and every figure is set in mono so columns line up like a job sheet.
+*/
+@theme {
+  --font-sans: 'Host Grotesk', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', ui-monospace, Consolas, monospace;
+
+  --color-paper: #dfdedb;
+  --color-surface: #eceae5;
+  --color-muted: #d5d3cb;
+  --color-ink: #26251e;
+  --color-ink-soft: #5a5850;
+  --color-line: #c6c4bb;
+  --color-brand: #2456d6;
+  --color-brand-dark: #1b44ad;
+  --color-brand-soft: #dde3f5;
+  --color-amber: #8c6418;
+  --color-amber-soft: #eee2c6;
+  --color-danger: #9c3126;
+  --color-danger-soft: #f0dcd8;
+  --color-slate: #3f4a5a;
+  --color-slate-soft: #d9dde3;
+
+  /* the dark rail and the sticky bar */
+  --color-rail: #23221c;
+  --color-rail-line: #3b3931;
+  --color-rail-ink: #e8e6dd;
+  --color-rail-soft: #a5a297;
+
+  /* near-square corners everywhere: the workshop cuts paper, it does not round it */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 5px;
 }
 
 @layer base {
@@ -30,21 +92,48 @@
 
   body {
     @apply bg-paper font-sans text-ink;
+    font-feature-settings: 'ss01' 1;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.022em;
+    text-wrap: balance;
   }
 
   ::selection {
-    @apply bg-brand/20;
+    @apply bg-brand/25;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #cfc9bb transparent;
+    scrollbar-color: #b8b6ac transparent;
   }
 }
 
 @layer utilities {
   .tnum {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* the small mono tag above a heading — a stencil scrawl, not a shout */
+  .stencil {
+    @apply font-mono text-[10.5px] tracking-[0.14em] text-ink-soft uppercase;
+  }
+
+  /* faint blueprint grid, only ever used on the dark rail and empty grounds */
+  .bp-grid {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
 
   .animate-fade {
