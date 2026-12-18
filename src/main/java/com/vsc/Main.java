@@ -1,25 +1,20 @@
 package com.vsc;
 
-import com.vsc.api.ApiServer;
-import com.vsc.util.AppInfo;
-
 import java.awt.Desktop;
 import java.io.IOException;
 import java.net.URI;
 import java.util.List;
 
 /**
- * Entry point of the Vehicle Service Center application.
+ * Starts the simple Vehicle Service Center backend.
  *
- * <p>Starts the HTTP API that the React frontend talks to and, when the frontend
- * has been built, serves it from the same port. Pass {@code --no-open} to stop
- * the browser from opening automatically. The port can be changed with
- * {@code -Dvsc.port=9090}.</p>
+ * Run with: mvn exec:java
+ * Stop the browser opening with: mvn exec:java -Dexec.args="--no-open"
+ * Use another port with: mvn exec:java -Dvsc.port=9090
  */
 public final class Main {
 
     private Main() {
-        // entry-point class, no instances
     }
 
     public static void main(String[] args) {
@@ -31,8 +26,7 @@ public final class Main {
         } catch (IOException e) {
             System.err.println("Could not start the server on port " + port + ": " + e.getMessage());
             System.err.println("Another process may already use that port. Try -Dvsc.port=9090.");
-            // Exit non-zero so the launcher reports a failure instead of a
-            // BUILD SUCCESS for a server that never started.
+            // Stop with an error so the launcher does not report success.
             System.exit(1);
             return;
         }
@@ -40,7 +34,7 @@ public final class Main {
         server.start();
         Runtime.getRuntime().addShutdownHook(new Thread(server::close, "vsc-shutdown"));
 
-        System.out.println(AppInfo.NAME + " " + AppInfo.VERSION);
+        System.out.println(ApiServer.APP_NAME + " " + ApiServer.VERSION);
         System.out.println("API and UI: " + server.url());
         System.out.println("Frontend dev server: cd frontend && npm run dev");
 
@@ -49,7 +43,6 @@ public final class Main {
         }
     }
 
-    /** Best effort: a headless or locked-down machine simply does not open a tab. */
     private static void openBrowser(String url) {
         if (!Desktop.isDesktopSupported()) {
             return;
@@ -57,7 +50,7 @@ public final class Main {
         try {
             Desktop.getDesktop().browse(URI.create(url));
         } catch (IOException | RuntimeException ignored) {
-            // the URL is printed above, so the user can still open it manually
+            // The link is printed above, so the user can still open it.
         }
     }
 }
