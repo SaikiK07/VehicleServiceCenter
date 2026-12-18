@@ -40,3 +40,6 @@ Thumbs.db
 
 # local file (salman)
 proposal/
+
+# document file (reports, screenshots, diagrams)
+docs/
