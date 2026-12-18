@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { api } from '../api'
 import { formatToday } from '../format'
-import { useApi } from '../hooks'
-import type { Health } from '../types'
 import { Icon, type IconName } from './Icons'
 
 interface NavItem {
@@ -58,16 +55,7 @@ function Brand({ onClick }: { onClick?: () => void }) {
   )
 }
 
-function Sidebar({
-  health,
-  onNavigate,
-}: {
-  health: { data: Health | null; error: string | null }
-  onNavigate?: () => void
-}) {
-  const online = Boolean(health.data)
-  const offline = Boolean(health.error) && !health.data
-
+function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <div className="border-b border-rail-line">
@@ -115,25 +103,6 @@ function Sidebar({
           ))}
         </div>
       </nav>
-      <div className="border-t border-rail-line px-4 py-3.5">
-        <div className="flex items-center gap-2">
-          <span
-            className={`h-[6px] w-[6px] ${
-              online ? 'bg-brand-soft' : offline ? 'bg-danger' : 'bg-rail-soft/40'
-            }`}
-            aria-hidden="true"
-          />
-          <span className="font-mono text-[9.5px] tracking-[0.14em] text-rail-soft uppercase">
-            {online ? 'API online' : offline ? 'API offline' : 'Checking'}
-          </span>
-        </div>
-        <p
-          className="mt-1.5 truncate font-mono text-[10px] text-rail-soft/70"
-          title={health.data ? `${health.data.app} — ${health.data.stage}` : undefined}
-        >
-          {health.data ? `v${health.data.version} · ${health.data.database}` : 'no server'}
-        </p>
-      </div>
     </>
   )
 }
@@ -141,13 +110,6 @@ function Sidebar({
 export default function Layout() {
   const [navOpen, setNavOpen] = useState(false)
   const { pathname } = useLocation()
-  const health = useApi('health', api.health)
-
-  // The status dot should notice a server that starts or stops after page load.
-  useEffect(() => {
-    const timer = window.setInterval(health.reload, 30_000)
-    return () => window.clearInterval(timer)
-  }, [health.reload])
 
   useEffect(() => {
     setNavOpen(false)
@@ -158,7 +120,7 @@ export default function Layout() {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[224px_1fr]">
       <aside className="bp-grid sticky top-0 hidden h-screen flex-col bg-rail lg:flex">
-        <Sidebar health={health} />
+        <Sidebar />
       </aside>
 
       {navOpen && (
@@ -169,7 +131,7 @@ export default function Layout() {
             aria-hidden="true"
           />
           <aside className="bp-grid animate-fade absolute inset-y-0 left-0 flex w-[252px] flex-col bg-rail">
-            <Sidebar health={health} onNavigate={() => setNavOpen(false)} />
+            <Sidebar onNavigate={() => setNavOpen(false)} />
           </aside>
         </div>
       )}
