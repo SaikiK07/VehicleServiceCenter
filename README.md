@@ -87,6 +87,21 @@ Open **http://localhost:8080**. The browser opens automatically unless you pass
 `pom.xml`. If `frontend/dist` has not been built yet, the server still starts and
 shows a short page explaining how to build the UI.
 
+### One command on Windows
+
+Two launcher scripts at the project root skip the manual steps above:
+
+```bat
+run.cmd          :: install deps if needed, build the UI, start API + UI on the first free port from 9090
+run.cmd 9000     :: same, but start scanning for a free port at 9000
+dev.cmd          :: live-reload mode: Java API + Vite dev server in two windows
+```
+
+Both scan upward from 9090 for a free port and print the URL, so a port already
+taken by another program (for example something on 8080) never blocks startup.
+`run.cmd` serves the client and the API from one port; `dev.cmd` starts both
+servers and points Vite's `/api` proxy at the API port through `VSC_API_URL`.
+
 ### Develop the UI with hot reload
 
 Run the API and Vite in two terminals:
@@ -100,8 +115,10 @@ cd frontend
 npm run dev
 ```
 
-Vite proxies `/api` to `http://localhost:8080`, so the UI works against the real
-database. Open the address Vite prints (usually **http://localhost:5173**).
+Vite proxies `/api` to `http://localhost:8080` (or to the URL in the optional
+`VSC_API_URL` environment variable, which `dev.cmd` sets), so the UI works
+against the real database. Open the address Vite prints (usually
+**http://localhost:5173**).
 
 ### Run the tests
 

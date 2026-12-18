@@ -31,6 +31,9 @@ public final class Main {
         } catch (IOException e) {
             System.err.println("Could not start the server on port " + port + ": " + e.getMessage());
             System.err.println("Another process may already use that port. Try -Dvsc.port=9090.");
+            // Exit non-zero so the launcher reports a failure instead of a
+            // BUILD SUCCESS for a server that never started.
+            System.exit(1);
             return;
         }
 

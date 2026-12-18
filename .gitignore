@@ -40,3 +40,8 @@ Thumbs.db
 
 # local file (salman)
 proposal/
+docs/
+
+# local run command files 
+dev.cmd
+run.cmd
