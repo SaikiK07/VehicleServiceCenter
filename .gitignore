@@ -45,3 +45,6 @@ docs/
 # local run command files 
 dev.cmd
 run.cmd
+
+# document file (reports, screenshots, diagrams)
+docs/
